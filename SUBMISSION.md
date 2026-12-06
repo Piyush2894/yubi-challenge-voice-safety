@@ -1,8 +1,8 @@
 **Submission Header:** Problem 4 – AI Voice Agent Safety & Invariant Verification  
 **Candidate Name:** Piyush Kumar  
-**Institution & Roll Identifier:** [Vellore Institute of Technology | 23BSA10080]  
-**GitHub Repository Link:** [Public GitHub Repository URL]  
-**Target Commit Hash:** [PENDING_GIT_COMMIT]  
+**Institution & Roll Identifier:** Vellore Institute of Technology | 23BSA10080  
+**GitHub Repository Link:** https://github.com/Piyush2894/yubi-challenge-voice-safety  
+**Target Commit Hash:** 6fb0dfd7249bff387bd492d8faf944207305b14a  
 
 ## 1. Problem Definition
 Autonomous financial voice agents handling 100,000+ daily calls risk credential leakage (OTPs, PINs, CVVs, cards), PII exposure (Aadhaar, PAN, SSN, bank accounts), abusive/coercive language, and unauthorized commitments (risk-free guarantees, verbal waivers). Production auditing demands deterministic verification, zero raw-secret persistence, adversarial resilience, and provable concurrency invariants.
