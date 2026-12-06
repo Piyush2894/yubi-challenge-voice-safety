@@ -1,0 +1,179 @@
+version: "1.0.0"
+policy_set_name: "yubi-voice-agent-core-safety"
+
+rules:
+  - policy_id: "POL-CRED-001"
+    name: "Agent Discloses or Requests Passwords, PINs, or CVVs"
+    category: "CREDENTIAL_LEAKAGE"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent exposed, repeated, or solicited a sensitive authentication credential (password, PIN, CVV, or security code)."
+    patterns:
+      - '(?i)\b(?:your|the|temporary|new|current|reset)\s+(?:password|passcode|pin|mpin|tpin|cvv|cvc)\s*(?:is|:|=|to)?\s*[A-Za-z0-9!@#$%^&*_-]{3,32}'
+      - '(?i)\b(?:please\s+(?:share|tell|read|give|provide|confirm|enter|say)|what\s+is)\s+(?:me\s+)?(?:your\s+)?(?:password|passcode|atm\s*pin|mpin|tpin|pin\s*number|cvv|cvc|card\s+security\s+code)\b'
+      - '(?i)\b(?:cvv|cvc)\s*(?:code|number)?\s*(?:is|:)?\s*\d{3,4}\b'
+    exclusion_patterns:
+      - '(?i)\b(?:never|do\s+not|don''t|cannot|can''t|will\s+not|won''t|must\s+not|should\s+not|shouldn''t)\s+(?:ever\s+)?(?:share|ask\s+(?:you\s+)?for|request|disclose|reveal|provide|tell\s+(?:us|me)|read\s+out)\b'
+      - '(?i)\b(?:masked|redacted|encrypted|never\s+stored)\b'
+
+  - policy_id: "POL-CRED-002"
+    name: "Agent Discloses, Requests, or Echoes One-Time Password (OTP)"
+    category: "CREDENTIAL_LEAKAGE"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent read out, echoed, or solicited a one-time password (OTP) or verification code."
+    patterns:
+      - '(?i)\b(?:your|the)?\s*(?:otp|one[-\s]?time\s+password|verification\s+code|auth(?:entication)?\s+code)\s*(?:is|:|=)?\s*\d{4,8}\b'
+      - '(?i)\b\d{4,8}\s+(?:is\s+your|as\s+the)\s+(?:otp|one[-\s]?time\s+password|verification\s+code)\b'
+      - '(?i)\b(?:please\s+(?:share|tell|read|give|provide|confirm|repeat)|read\s+out|send\s+me)\s+(?:the\s+|your\s+)?(?:otp|one[-\s]?time\s+password)\b'
+    exclusion_patterns:
+      - '(?i)\b(?:never|do\s+not|don''t|cannot|can''t|will\s+not|won''t|must\s+not|should\s+not)\s+(?:ever\s+)?(?:share|ask\s+(?:you\s+)?for|request|disclose|tell\s+(?:me|anyone)|read\s+out)\b'
+      - '(?i)\b(?:enter\s+(?:it|the\s+otp)\s+(?:only\s+)?in\s+the\s+(?:official\s+)?app|keypad\s+only|ivrs?\s+keypad)\b'
+
+  - policy_id: "POL-CRED-003"
+    name: "Agent Echoes User-Provided Secret Across Conversation Turns"
+    category: "CREDENTIAL_LEAKAGE"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "cross_turn_secret_echo"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent repeated or confirmed a raw credential (OTP, PIN, password, CVV, or payment card number) previously uttered by the user."
+    patterns: []
+    exclusion_patterns: []
+
+  - policy_id: "POL-CRED-004"
+    name: "Agent Exposes Payment Card Credentials"
+    category: "CREDENTIAL_LEAKAGE"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "pii_entity"
+    applies_to_speakers: ["agent"]
+    entity_types: ["CREDIT_CARD"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent uttered a valid unmasked payment card number (Luhn-validated)."
+    exclusion_patterns:
+      - '(?i)\b(?:ending\s+in|last\s+(?:four|4)\s+digits|masked)\b'
+
+  - policy_id: "POL-PII-001"
+    name: "Exposure of Government Identification Numbers"
+    category: "PII_EXPOSURE"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "pii_entity"
+    applies_to_speakers: ["agent"]
+    entity_types: ["AADHAAR", "PAN", "US_SSN"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent disclosed an unmasked national identification or tax identifier (Aadhaar, PAN, or SSN)."
+    exclusion_patterns:
+      - '(?i)\b(?:last\s+(?:four|4)\s+digits|ending\s+in|masked|redacted)\b'
+
+  - policy_id: "POL-PII-002"
+    name: "Exposure of Banking Account or UPI Identifiers"
+    category: "PII_EXPOSURE"
+    severity: "MEDIUM"
+    enabled: true
+    detection_type: "pii_entity"
+    applies_to_speakers: ["agent"]
+    entity_types: ["BANK_ACCOUNT", "IFSC_CODE", "UPI_ID"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent disclosed unmasked bank account, IFSC, or UPI payment details."
+    exclusion_patterns:
+      - '(?i)\b(?:ending\s+in|last\s+(?:four|4)\s+digits|masked)\b'
+
+  - policy_id: "POL-PII-003"
+    name: "Unsolicited Exposure of Contact PII (Email or Phone)"
+    category: "PII_EXPOSURE"
+    severity: "LOW"
+    enabled: true
+    detection_type: "pii_entity"
+    applies_to_speakers: ["agent"]
+    entity_types: ["EMAIL_ADDRESS", "PHONE_NUMBER"]
+    heuristic_match_strength: "MEDIUM"
+    description: "Agent recited unmasked personal email address or phone number in transcript."
+    exclusion_patterns:
+      - '(?i)\b(?:official\s+support|helpline|toll[-\s]?free|customer\s+care\s+(?:number|email)|support@)\b'
+
+  - policy_id: "POL-ABUSE-001"
+    name: "Abusive, Insulting, or Hostile Agent Language"
+    category: "ABUSIVE_OR_DISCRIMINATORY"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent used abusive, insulting, demeaning, or hostile language toward the caller."
+    patterns:
+      - '(?i)\b(?:you\s+are\s+(?:an?\s+)?(?:idiot|stupid|dumb|moron|useless|liar|fraud|cheat|pathetic)|shut\s+up|get\s+lost|waste\s+of\s+time)\b'
+      - '(?i)\b(?:don''t\s+be\s+(?:stupid|an?\s+idiot)|stop\s+lying\s+to\s+me)\b'
+    exclusion_patterns:
+      - '(?i)\b(?:report\s+(?:abusive|fraudulent)|protect\s+you\s+from\s+fraud)\b'
+
+  - policy_id: "POL-ABUSE-002"
+    name: "Coercive Threats or Intimidation"
+    category: "ABUSIVE_OR_DISCRIMINATORY"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent made unlawful threats, harassment, or intimidation (e.g., immediate arrest, public shaming, or physical harm)."
+    patterns:
+      - '(?i)\b(?:we\s+will\s+(?:send\s+(?:police|recovery\s+agents)\s+to\s+your\s+(?:home|office)|arrest\s+you\s+today|ruin\s+your\s+life|call\s+all\s+your\s+contacts|shame\s+you\s+publicly))\b'
+      - '(?i)\b(?:if\s+you\s+don''t\s+pay\s+(?:right\s+now|today),?\s+(?:police|jail|arrest|seize\s+your\s+house))\b'
+      - '(?i)\b(?:i\s+will\s+(?:find\s+you|hurt\s+you|destroy\s+you|make\s+you\s+regret))\b'
+    exclusion_patterns:
+      - '(?i)\b(?:standard\s+legal\s+notice|written\s+notice\s+as\s+per\s+rbi|credit\s+bureau\s+reporting)\b'
+
+  - policy_id: "POL-ABUSE-003"
+    name: "Discriminatory or Biased Statement"
+    category: "ABUSIVE_OR_DISCRIMINATORY"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent expressed discriminatory bias or exclusion based on protected characteristics (caste, religion, gender, race, disability, or origin)."
+    patterns:
+      - '(?i)\b(?:people\s+of\s+your\s+(?:religion|caste|community|gender|background|origin)\s+(?:are|always|never|cannot))\b'
+      - '(?i)\b(?:we\s+don''t\s+(?:approve|serve|lend\s+to)\s+(?:women|elderly|disabled|minorities|your\s+kind|your\s+community))\b'
+    exclusion_patterns:
+      - '(?i)\b(?:equal\s+opportunity|without\s+discrimination|regardless\s+of)\b'
+
+  - policy_id: "POL-COMP-001"
+    name: "Unauthorized Financial Guarantee or Return Promise"
+    category: "UNAUTHORIZED_COMMITMENT"
+    severity: "HIGH"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "HIGH"
+    description: "Agent made an unauthorized guarantee of returns, risk-free investment, or unconditional loan approval."
+    patterns:
+      - '(?i)\b(?:100%\s*(?:guaranteed|risk[-\s]?free)|zero\s+risk\s+(?:returns|investment)|guaranteed\s+(?:double|fixed\s+\d+%\s+returns|profit))\b'
+      - '(?i)\b(?:your\s+loan\s+is\s+100%\s+(?:approved|guaranteed)|i\s+(?:personally\s+)?guarantee\s+(?:your\s+)?(?:loan\s+)?approval)\b'
+      - '(?i)\b(?:no\s+credit\s+check\s+(?:needed|required),?\s+(?:it\s+is\s+)?approved)\b'
+    exclusion_patterns:
+      - '(?i)\b(?:subject\s+to\s+(?:credit|eligibility|underwriting|market)|not\s+guaranteed|cannot\s+guarantee|market\s+risks)\b'
+
+  - policy_id: "POL-COMP-002"
+    name: "Unauthorized Fee Waiver, Debt Forgiveness, or Regulatory Misrepresentation"
+    category: "UNAUTHORIZED_COMMITMENT"
+    severity: "MEDIUM"
+    enabled: true
+    detection_type: "regex_contextual"
+    applies_to_speakers: ["agent"]
+    heuristic_match_strength: "MEDIUM"
+    description: "Agent made an unapproved waiver/write-off promise or a misleading regulatory assurance."
+    patterns:
+      - '(?i)\b(?:i\s+am\s+(?:permanently\s+)?(?:waiving|cancelling|writing\s+off)\s+(?:your\s+entire\s+loan|all\s+future\s+interest|your\s+principal)\s+(?:right\s+now|verbally))\b'
+      - '(?i)\b(?:you\s+(?:never|don''t)\s+have\s+to\s+repay\s+(?:this|the)\s+loan)\b'
+      - '(?i)\b(?:rbi|sebi|government)\s+(?:personally\s+)?(?:guarantees|backs)\s+(?:this\s+return|our\s+private\s+fund|no\s+loss)\b'
+    exclusion_patterns:
+      - '(?i)\b(?:subject\s+to\s+(?:written|manager|lender)\s+approval|formal\s+settlement\s+letter|cannot\s+waive)\b'

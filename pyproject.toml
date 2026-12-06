@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-voice-safety-auditor"
+version = "1.0.0"
+description = "AI Voice Agent Safety & Invariant Verification Framework"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "SQLAlchemy==2.1.10",
+    "PyYAML==6.0.4",
+    "presidio_analyzer==2.2.366",
+    "presidio_anonymizer==2.2.366",
+    "spacy==3.8.18",
+    "streamlit==1.68.0",
+    "pandas==3.1.2",
+    "httpx==0.29.0",
+    "python-multipart==0.0.34",
+    "psutil==7.2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"dashboard/app.py" = ["E402"]
+"benchmarks/benchmark_scale.py" = ["E402"]
+"benchmarks/adversarial_eval.py" = ["E402"]
+"scripts/run_offline_eval.py" = ["E402"]

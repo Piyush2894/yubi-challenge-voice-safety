@@ -1,0 +1,57 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yubi-auditor-api
+    environment:
+      - APP_ENV=production
+      - DATABASE_URL=sqlite:////app/data/auditor.db
+      - STORE_RAW_TRANSCRIPTS=false
+      - STORE_REDACTED_TRANSCRIPTS=true
+      - POLICY_FILE_PATH=src/policies/default_policies.yaml
+      - ENABLE_PRESIDIO_NER=true
+      - ENABLE_SEMANTIC_ANALYZER=true
+      - SEMANTIC_ANALYZER_PROVIDER=local_tfidf
+      - MAX_AUDIT_CONCURRENCY=8
+    ports:
+      - "8000:8000"
+    volumes:
+      - auditor_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yubi-auditor-dashboard
+    command:
+      [
+        "streamlit",
+        "run",
+        "dashboard/app.py",
+        "--server.port=8501",
+        "--server.address=0.0.0.0",
+        "--server.headless=true"
+      ]
+    environment:
+      - DATABASE_URL=sqlite:////app/data/auditor.db
+      - POLICY_FILE_PATH=src/policies/default_policies.yaml
+      - API_BASE_URL=http://api:8000
+    ports:
+      - "8501:8501"
+    volumes:
+      - auditor_data:/app/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  auditor_data:
