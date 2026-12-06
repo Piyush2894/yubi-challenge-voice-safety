@@ -15,7 +15,7 @@ Autonomous financial voice agents handling 100,000+ daily calls risk credential 
 4. `RedactionService` masks secrets; `RuntimeInvariantVerifier` checks post-conditions before atomic DB persistence.
 5. Operators inspect KPIs, category/severity charts, and redacted turn-by-turn evidence in Streamlit.
 
-**Decision Trade-Off:** We chose a deterministic YAML, Luhn/regex, and local TF-IDF core (`< 0.5 ms/call`) over LLM-as-a-judge APIs, eliminating external latency, non-determinism, and third-party PII egress while keeping `SemanticAnalyzerBase` pluggable.
+**Decision Trade-Off:** We chose a deterministic YAML, Luhn/regex, and local TF-IDF core (`< 0.5 ms/call`) over external LLM judges, eliminating network latency, non-determinism, and PII egress while keeping `SemanticAnalyzerBase` pluggable.
 
 ## 3. User Interface Design
 The Streamlit dashboard (`dashboard/app.py`) surfaces KPIs (total audited, safe rate, avg/P95 latency, policy version), category/severity bar charts, sidebar filters (`call_id`, status, severity, category, UTC dates), and a redacted conversation inspector displaying masked turns and structured `PolicyFinding` evidence without exposing raw secrets.
